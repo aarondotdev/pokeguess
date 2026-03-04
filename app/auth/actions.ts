@@ -4,6 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+async function getOrigin() {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  if (siteUrl) return siteUrl;
+  return (await headers()).get("origin")!;
+}
+
 export async function signInWithPassword(formData: FormData) {
   const supabase = await createClient();
 
@@ -21,7 +27,7 @@ export async function signInWithPassword(formData: FormData) {
 
 export async function signInWithMagicLink(formData: FormData) {
   const supabase = await createClient();
-  const origin = (await headers()).get("origin")!;
+  const origin = await getOrigin();
 
   const { error } = await supabase.auth.signInWithOtp({
     email: formData.get("email") as string,
@@ -39,7 +45,7 @@ export async function signInWithMagicLink(formData: FormData) {
 
 export async function signUp(formData: FormData) {
   const supabase = await createClient();
-  const origin = (await headers()).get("origin")!;
+  const origin = await getOrigin();
 
   const password = formData.get("password") as string;
   const confirmPassword = formData.get("confirmPassword") as string;
@@ -65,7 +71,7 @@ export async function signUp(formData: FormData) {
 
 export async function resetPassword(formData: FormData) {
   const supabase = await createClient();
-  const origin = (await headers()).get("origin")!;
+  const origin = await getOrigin();
 
   const { error } = await supabase.auth.resetPasswordForEmail(
     formData.get("email") as string,
@@ -81,7 +87,7 @@ export async function resetPassword(formData: FormData) {
 
 export async function signInWithGoogle() {
   const supabase = await createClient();
-  const origin = (await headers()).get("origin")!;
+  const origin = await getOrigin();
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
